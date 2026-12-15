@@ -27,9 +27,9 @@ implementers and reviewers, and it cannot reach your human partner, so
 collect the approved model names before you dispatch it and pass them in.
 With no approvals, instruct it to leave `model` off every spawn. The
 workspace and ledger live on disk, so nothing is lost to
-the extra layer. Its final message must carry the "Rulings I made" list
-verbatim — that list is how the decisions reach your human partner, and
-you relay it, not summarize it.
+the extra layer. Its final message must carry the "Rulings I made" and
+"Deferred minors" lists verbatim — those lists are how the decisions
+reach your human partner, and you relay them, not summarize them.
 
 Do this only for a whole plan. Nesting a single task's dispatch buys
 nothing and adds a seat.
