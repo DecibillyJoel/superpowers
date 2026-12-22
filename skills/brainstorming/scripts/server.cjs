@@ -264,12 +264,18 @@ function wrapInFrame(content) {
   return renderBranding(frameTemplate).replace('<!-- CONTENT -->', () => content);
 }
 
+function contentFilePath(fileName) {
+  const base = path.basename(String(fileName));
+  if (!base || base.startsWith('.')) return null;
+  return CONTENT_DIR + path.sep + base;
+}
+
 function getNewestScreen() {
   const files = fs.readdirSync(CONTENT_DIR)
     .filter(f => !f.startsWith('.') && f.endsWith('.html'))
     .map(f => {
-      const fp = path.join(CONTENT_DIR, f);
-      if (!isRegularFileInsideContentDir(fp)) return null;
+      const fp = contentFilePath(f);
+      if (fp === null || !isRegularFileInsideContentDir(fp)) return null;
       return { path: fp, mtime: fs.statSync(fp).mtime.getTime() };
     })
     .filter(Boolean)
@@ -418,11 +424,10 @@ function handleRequest(req, res) {
     res.writeHead(200, securityHeaders({ 'Content-Type': 'text/html; charset=utf-8' }));
     res.end(html);
   } else if (req.method === 'GET' && pathname.startsWith('/files/')) {
-    const fileName = path.basename(pathname.slice(7));
-    const filePath = path.join(CONTENT_DIR, fileName);
+    const filePath = contentFilePath(pathname.slice(7));
     // Reject empty/dotfile names and anything that isn't a regular file —
     // `/files/` would otherwise resolve to CONTENT_DIR and crash readFileSync (EISDIR).
-    if (!fileName || fileName.startsWith('.') || !isRegularFileInsideContentDir(filePath)) {
+    if (filePath === null || !isRegularFileInsideContentDir(filePath)) {
       res.writeHead(404, securityHeaders());
       res.end('Not found');
       return;
@@ -593,7 +598,8 @@ function startServer() {
     if (debounceTimers.has(filename)) clearTimeout(debounceTimers.get(filename));
     debounceTimers.set(filename, setTimeout(() => {
       debounceTimers.delete(filename);
-      const filePath = path.join(CONTENT_DIR, filename);
+      const filePath = contentFilePath(filename);
+      if (filePath === null) return;
 
       if (!fs.existsSync(filePath)) return; // file was deleted
       touchActivity();
