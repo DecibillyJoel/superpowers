@@ -334,7 +334,7 @@ async function setup(ctx) {
         try {
           draft.add(skill);
         } catch (err) {
-          console.error(`[superpowers] skill "${skill.id}" rejected by host, skipping:`, err);
+          console.error('[superpowers] skill "%s" rejected by host, skipping:', skill.id, err);
         }
       }
     });
@@ -387,7 +387,7 @@ async function setup(ctx) {
     try {
       await ctx.session.hook(hookName, injectBootstrap);
     } catch (err) {
-      console.error(`[superpowers] session hook registration failed (${hookName}):`, err);
+      console.error('[superpowers] session hook registration failed (%s):', hookName, err);
     }
   }
 }
